@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  open-gmail-page: a tiny helper page for the email agent's Telegram alerts.
+
+  Why it exists (tested 2026-12-12 on the owner's Android phone): Telegram
+  only makes normal web links tappable, and on this phone Gmail web links
+  always open the browser, never the Gmail app. A web PAGE, however, may
+  launch an app. So the alert links here, and this page opens the Gmail app.
+
+  It contains no data and no secrets. Hosted free on GitHub Pages from
+  this small PUBLIC repo (owner approved 2026-12-12); the email agent's
+  own repo stays private.
+  It cannot open one specific email (Gmail offers no such link); the
+  owner then taps the Agent/Urgent label in the app.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Open Gmail</title>
+<style>
+  :root { --bg: #f6f7f9; --fg: #1d2330; --muted: #5b6475; --btn: #c5221f; --btn-fg: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14171c; --fg: #e8eaee; --muted: #a3abb9; } }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: var(--bg); color: var(--fg); font: 17px/1.5 system-ui, sans-serif; text-align: center; }
+  main { padding: 24px 16px; max-width: 420px; }
+  a.btn { display: inline-block; margin: 16px 0; padding: 16px 28px; border-radius: 12px;
+          background: var(--btn); color: var(--btn-fg); font-weight: 600; font-size: 20px; text-decoration: none; }
+  p { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="btn" id="open" href="https://mail.google.com/">Open the Gmail app</a>
+  <p>Then tap the menu (☰) and the label <b>Agent/Urgent</b>.<br>The urgent email is at the top.</p>
+</main>
+<script>
+  // Pick the right "open the app" link for the phone type.
+  //  Android: an "intent" link naming the Gmail app's package; if Gmail is
+  //           missing, Android falls back to the Gmail website.
+  //  iPhone:  the Gmail app's own link type.
+  //  Other (computer): the Gmail website.
+  var ua = navigator.userAgent;
+  var url = 'https://mail.google.com/';
+  if (/Android/i.test(ua)) {
+    url = 'intent:#Intent;action=android.intent.action.MAIN;' +
+          'category=android.intent.category.LAUNCHER;package=com.google.android.gm;' +
+          'S.browser_fallback_url=' + encodeURIComponent('https://mail.google.com/') + ';end';
+  } else if (/iPhone|iPad|iPod/i.test(ua)) {
+    url = 'googlegmail://';
+  }
+  document.getElementById('open').href = url;
+  // Try once automatically; the button stays as a backup if the phone
+  // only allows opening apps from a tap.
+  setTimeout(function () { window.location.href = url; }, 300);
+</script>
+</body>
+</html>
